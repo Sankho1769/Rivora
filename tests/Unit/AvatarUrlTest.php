@@ -7,10 +7,11 @@ namespace Rivora\Tests\Unit;
 require_once __DIR__ . '/../../includes/functions.php';
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class AvatarUrlTest extends TestCase
 {
-    /** @dataProvider supportedExtensions */
+    #[DataProvider('supportedExtensions')]
     public function testReturnsThePublicPathForStoredAvatarUploads(string $extension): void
     {
         $filename = bin2hex(random_bytes(20)) . '.' . $extension;
