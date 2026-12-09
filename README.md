@@ -57,9 +57,11 @@ Remove-Item Env:APP_ENV
 
 The setup script only runs under PHP CLI, checks that `APP_ENV=local`, and prompts for the account details. It does not contain a built in administrator password.
 
-## Password reset on localhost
+## Password recovery
 
-No email provider is configured. Rivora does not claim to send email. To display the generated reset URL on localhost, set `APP_ENV=local` and `RIVORA_SHOW_RESET_LINK=1` in the Apache/PHP environment. Reset tokens are stored only as SHA-256 hashes, expire after 30 minutes, and can be used once. Turn off the development flag before any public deployment.
+For email delivery, configure PHP's native `mail()` transport and set `RIVORA_MAIL_FROM` to a valid sender address. `RIVORA_MAIL_FROM_NAME` optionally changes the display name (default: `Rivora`). On XAMPP for Windows, configure the SMTP relay in the active `php.ini`; on hosts with a local mail service, configure that service to deliver mail. Delivery is limited to three reset requests per active account in 15 minutes. The public response stays generic and never contains a reset token.
+
+For local development when mail delivery is unavailable, set `APP_ENV=local` and `RIVORA_SHOW_RESET_LINK=1` in the Apache/PHP environment to display the generated URL. Keep this flag off outside local development. Reset tokens are stored only as SHA-256 hashes, expire after 30 minutes, and can be used once.
 
 ## Development checks
 

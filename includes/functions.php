@@ -53,7 +53,7 @@ function time_ago(string $date): string {
     if ($seconds < 60) return 'just now'; if ($seconds < 3600) return floor($seconds / 60) . ' min ago'; if ($seconds < 86400) return floor($seconds / 3600) . ' hr ago'; if ($seconds < 2592000) return floor($seconds / 86400) . ' days ago'; return date('M j, Y', strtotime($date));
 }
 function avatar_url(?string $avatar, ?string $name = null): string {
-    if ($avatar && preg_match('~^uploads/avatars/[a-f0-9.-]+$~', $avatar) && is_file(__DIR__ . '/../' . $avatar)) return url($avatar);
+    if ($avatar && preg_match('~^uploads/avatars/[a-f0-9]{40}\.(?:jpg|png|webp)$~', $avatar) && is_file(__DIR__ . '/../' . $avatar)) return url($avatar);
     $num = (int)(crc32(strtolower((string)$name)) % 6) + 1;
     return url('Rivora-assets/avatars/avatar-0' . $num . '.png');
 }
