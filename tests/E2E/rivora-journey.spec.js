@@ -246,8 +246,8 @@ test('guest, member, and administrator journeys work in the isolated database', 
   await expect(page.getByRole('alert')).toContainText('did not work');
   await login(page, memberOne.username, password);
   await expect(page.locator('.profile-menu')).toBeVisible();
-  await page.goto('/admin/index.php');
-  await expect(page).not.toHaveURL(/\/admin\/index\.php$/);
+  const forbiddenAdminResponse = await page.goto('/admin/index.php');
+  expect(forbiddenAdminResponse.status()).toBe(403);
   await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toHaveCount(0);
 
   await logout(page);
@@ -345,14 +345,18 @@ test('password recovery invalidates sessions created with the previous password'
     throw new Error('The local password recovery link did not contain a valid token.');
   }
 
+  let resetStep = 'load the reset form';
   try {
     await page.goto(`${resetUrl.pathname}${resetUrl.search}`);
+    resetStep = 'fill the reset form';
     await page.getByLabel('New password').fill(newPassword);
     await page.getByLabel('Confirm new password').fill(newPassword);
+    resetStep = 'submit the new password';
     await page.getByRole('button', { name: 'Save new password' }).click();
+    resetStep = 'verify the sign-in redirect';
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   } catch {
-    throw new Error('The password recovery browser journey did not complete.');
+    throw new Error(`The password recovery browser journey failed during: ${resetStep}.`);
   }
 
   await previousPage.goto('/profile/edit.php');
