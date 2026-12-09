@@ -124,7 +124,7 @@ test('guest, member, and administrator journeys work in the isolated database', 
   await page.getByRole('button', { name: /Publish discussion/ }).click();
   await expect(page.getByRole('heading', { name: originalTitle })).toBeVisible();
   const slug = new URL(page.url()).searchParams.get('slug');
-  const discussionId = await page.locator('[data-action="vote"]').getAttribute('data-id');
+  const discussionId = await page.getByRole('button', { name: 'Upvote discussion' }).getAttribute('data-id');
   expect(slug).toBeTruthy();
   expect(discussionId).toBeTruthy();
   await expect(page.locator('.thread-attachment img')).toBeVisible();
