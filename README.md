@@ -1,0 +1,68 @@
+# Rivora
+
+Rivora is a responsive college discussion forum built with PHP 8, MySQL, PDO, vanilla JavaScript, and Apache. It uses the supplied botanical hero art, Rivora wordmark, icons, avatars, and illustrations in `Rivora-assets/`.
+
+## Features
+
+- Session based registration, sign in, sign out, rate limited login attempts, and password recovery tokens.
+- Database backed discussions, nested replies, search suggestions, filters, and 10 item server side pagination.
+- Votes, bookmarks, reports, daily visitor view counting, and reply notifications.
+- Public member profiles and profile image uploads.
+- Administrator pages for users, categories, discussion moderation, reports, and audit history.
+- CSRF checks, PDO prepared statements, output escaping, ownership checks, role checks, upload MIME and size limits, secure session cookies, and response security headers.
+- Light and dark themes, mobile navigation, keyboard search shortcut (`Ctrl+K`), and reduced motion support.
+
+Trending discussions use positive votes from the last 14 days, plus twice the count of replies from the last 14 days, plus 0.05 times all recorded views. The result is combined with total votes as a tie breaker. Trending categories count recent published discussions and recent replies.
+
+## XAMPP setup
+
+1. Copy the `Rivora` folder into `C:\xampp\htdocs\Rivora` (or use your preferred folder name under `htdocs`).
+2. Start Apache and MySQL in the XAMPP Control Panel.
+3. Open `http://localhost/phpmyadmin/`, create a fresh `rivora_db` database, select it, and import `database/schema.sql`. This bootstrap uses `CREATE TABLE IF NOT EXISTS`; it does not drop tables or import user records. It is for a fresh database, not a substitute for future versioned upgrades.
+4. Create a dedicated application account in phpMyAdmin with only the runtime permissions Rivora needs. For example, run this as a MySQL administrator after replacing the placeholder with a strong local password:
+
+   ```sql
+   CREATE USER 'rivora_app'@'127.0.0.1' IDENTIFIED BY 'replace-with-a-strong-local-password';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON rivora_db.* TO 'rivora_app'@'127.0.0.1';
+   ```
+
+5. Copy `config.example.php` to `config/local.php` and set the local account password there. That local file is ignored by git and blocked from direct web access. Environment variables `RIVORA_DB_HOST`, `RIVORA_DB_PORT`, `RIVORA_DB_NAME`, `RIVORA_DB_USER`, and `RIVORA_DB_PASSWORD` override it. Rivora defaults to the restricted `rivora_app` account and an empty password, not MySQL `root`.
+6. Open `http://localhost/Rivora/` and register a member account.
+
+The legacy `database/rivora.sql` and `database/seed.sql` files are local-only and are excluded from the public repository. The legacy schema file contains destructive table drops; do not import it over an existing database. The sanitized schema bootstrap is included as `database/schema.sql`.
+
+If Apache or MySQL uses a different port, set `RIVORA_DB_PORT` for MySQL and include Apache's port in the browser URL, such as `http://localhost:8080/Rivora/`. If you rename the project folder, update the three `ErrorDocument` paths in `.htaccess` to match it.
+
+## phpMyAdmin verification
+
+After registering or using the forum, select `rivora_db` in phpMyAdmin. Inspect `users`, `discussions`, `replies`, `discussion_votes`, `bookmarks`, `reports`, `notifications`, `attachments`, `login_attempts`, `discussion_views`, and `audit_logs`. Form actions write to MySQL; the browser only stores the optional theme preference.
+
+## Demonstration data
+
+Presentation accounts, discussions, replies, uploads, SQL backups, and verification screenshots are local data and are not included in the public repository. Register accounts and create demonstration content through the website in the intended environment.
+
+Create the first administrator from a local terminal after configuring the database. From PowerShell:
+
+```powershell
+$env:APP_ENV = 'local'
+& 'C:\xampp\php\php.exe' 'C:\xampp\htdocs\Rivora\tools\create-admin.php'
+Remove-Item Env:APP_ENV
+```
+
+The setup script only runs under PHP CLI, checks that `APP_ENV=local`, and prompts for the account details. It does not contain a built in administrator password.
+
+## Password reset on localhost
+
+No email provider is configured. Rivora does not claim to send email. To display the generated reset URL on localhost, set `APP_ENV=local` and `RIVORA_SHOW_RESET_LINK=1` in the Apache/PHP environment. Reset tokens are stored only as SHA-256 hashes, expire after 30 minutes, and can be used once. Turn off the development flag before any public deployment.
+
+## Launch checks
+
+PHP syntax can be checked with `C:\xampp\php\php.exe -l <file>`. Import the schema into a fresh database for an installation check, then start Apache and MySQL and open the project in a browser.
+
+## Known limitations
+
+- Password reset links require an explicitly enabled local development display; email delivery is not configured.
+- Remember me is not enabled; session sign in is used.
+- Posts are plain text, and user supplied links are shown as text rather than rendered HTML.
+- Uploaded avatars and discussion images accept JPG, PNG, and WebP only.
+- The `.htaccess` error page paths assume the project folder is named `Rivora`.

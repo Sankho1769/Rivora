@@ -1,0 +1,562 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 1605
+  },
+  {
+    "path": "avatars/avatar-01.png",
+    "bytes": 13763,
+    "width": 78,
+    "height": 78
+  },
+  {
+    "path": "avatars/avatar-02.png",
+    "bytes": 13640,
+    "width": 78,
+    "height": 78
+  },
+  {
+    "path": "avatars/avatar-03.png",
+    "bytes": 13674,
+    "width": 79,
+    "height": 78
+  },
+  {
+    "path": "avatars/avatar-04.png",
+    "bytes": 15153,
+    "width": 78,
+    "height": 78
+  },
+  {
+    "path": "avatars/avatar-05.png",
+    "bytes": 12887,
+    "width": 78,
+    "height": 78
+  },
+  {
+    "path": "avatars/avatar-06.png",
+    "bytes": 14425,
+    "width": 78,
+    "height": 78
+  },
+  {
+    "path": "backgrounds/botanical-shadows.png",
+    "bytes": 22450,
+    "width": 160,
+    "height": 77
+  },
+  {
+    "path": "backgrounds/crumpled-paper.png",
+    "bytes": 16434,
+    "width": 124,
+    "height": 77
+  },
+  {
+    "path": "backgrounds/leaf-border.png",
+    "bytes": 15695,
+    "width": 117,
+    "height": 77
+  },
+  {
+    "path": "backgrounds/olive-landscape.png",
+    "bytes": 10263,
+    "width": 120,
+    "height": 77
+  },
+  {
+    "path": "backgrounds/parchment.png",
+    "bytes": 13364,
+    "width": 120,
+    "height": 77
+  },
+  {
+    "path": "backgrounds/sunlit-plaster.webp",
+    "bytes": 13582,
+    "width": 570,
+    "height": 500
+  },
+  {
+    "path": "brand/app-icon.png",
+    "bytes": 15953,
+    "width": 512,
+    "height": 512
+  },
+  {
+    "path": "brand/app-icon.svg",
+    "bytes": 1480
+  },
+  {
+    "path": "brand/favicon.ico",
+    "bytes": 7901,
+    "width": 64,
+    "height": 64
+  },
+  {
+    "path": "brand/logo-dark-card.png",
+    "bytes": 28668,
+    "width": 840,
+    "height": 540
+  },
+  {
+    "path": "brand/logo-dark-card.svg",
+    "bytes": 5759
+  },
+  {
+    "path": "brand/logo-dark.png",
+    "bytes": 41784,
+    "width": 1627,
+    "height": 474
+  },
+  {
+    "path": "brand/logo-dark.svg",
+    "bytes": 5636
+  },
+  {
+    "path": "brand/logo-light-card.png",
+    "bytes": 28135,
+    "width": 840,
+    "height": 540
+  },
+  {
+    "path": "brand/logo-light-card.svg",
+    "bytes": 5759
+  },
+  {
+    "path": "brand/logo-mark.png",
+    "bytes": 9927,
+    "width": 512,
+    "height": 512
+  },
+  {
+    "path": "brand/logo-mark.svg",
+    "bytes": 1424
+  },
+  {
+    "path": "brand/logo-stacked.png",
+    "bytes": 26648,
+    "width": 840,
+    "height": 560
+  },
+  {
+    "path": "brand/logo-stacked.svg",
+    "bytes": 7064
+  },
+  {
+    "path": "brand/logo.png",
+    "bytes": 269952,
+    "width": 1627,
+    "height": 474
+  },
+  {
+    "path": "brand/logo.svg",
+    "bytes": 5636
+  },
+  {
+    "path": "decorations/olive-branch.png",
+    "bytes": 9913,
+    "width": 78,
+    "height": 79
+  },
+  {
+    "path": "decorations/olive-swoosh.png",
+    "bytes": 4543,
+    "width": 93,
+    "height": 41
+  },
+  {
+    "path": "decorations/quotation-mark.png",
+    "bytes": 4039,
+    "width": 51,
+    "height": 46
+  },
+  {
+    "path": "hero/hero-banner-960.webp",
+    "bytes": 66858,
+    "width": 960,
+    "height": 540
+  },
+  {
+    "path": "hero/hero-banner.png",
+    "bytes": 2023638,
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "hero/hero-banner.webp",
+    "bytes": 174436,
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "icons/categories/announcements.png",
+    "bytes": 7072,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/announcements.svg",
+    "bytes": 234
+  },
+  {
+    "path": "icons/categories/career.png",
+    "bytes": 6168,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/career.svg",
+    "bytes": 253
+  },
+  {
+    "path": "icons/categories/creative.png",
+    "bytes": 6926,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/creative.svg",
+    "bytes": 267
+  },
+  {
+    "path": "icons/categories/gaming.png",
+    "bytes": 7166,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/gaming.svg",
+    "bytes": 266
+  },
+  {
+    "path": "icons/categories/general.png",
+    "bytes": 7309,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/general.svg",
+    "bytes": 249
+  },
+  {
+    "path": "icons/categories/health.png",
+    "bytes": 7151,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/health.svg",
+    "bytes": 256
+  },
+  {
+    "path": "icons/categories/learning.png",
+    "bytes": 7048,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/learning.svg",
+    "bytes": 219
+  },
+  {
+    "path": "icons/categories/lifestyle.png",
+    "bytes": 6356,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/lifestyle.svg",
+    "bytes": 246
+  },
+  {
+    "path": "icons/categories/projects.png",
+    "bytes": 7877,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/projects.svg",
+    "bytes": 224
+  },
+  {
+    "path": "icons/categories/technology.png",
+    "bytes": 5945,
+    "width": 76,
+    "height": 69
+  },
+  {
+    "path": "icons/categories/technology.svg",
+    "bytes": 209
+  },
+  {
+    "path": "icons/navigation/about.png",
+    "bytes": 3543,
+    "width": 43,
+    "height": 55
+  },
+  {
+    "path": "icons/navigation/connect-active.png",
+    "bytes": 5804,
+    "width": 64,
+    "height": 55
+  },
+  {
+    "path": "icons/navigation/connect.png",
+    "bytes": 3174,
+    "width": 45,
+    "height": 55
+  },
+  {
+    "path": "icons/navigation/discover-active.png",
+    "bytes": 5977,
+    "width": 64,
+    "height": 55
+  },
+  {
+    "path": "icons/navigation/discover.png",
+    "bytes": 3823,
+    "width": 45,
+    "height": 55
+  },
+  {
+    "path": "icons/navigation/discussions-active.png",
+    "bytes": 5189,
+    "width": 65,
+    "height": 55
+  },
+  {
+    "path": "icons/navigation/discussions.png",
+    "bytes": 2808,
+    "width": 44,
+    "height": 55
+  },
+  {
+    "path": "icons/navigation/home-active.png",
+    "bytes": 5880,
+    "width": 68,
+    "height": 55
+  },
+  {
+    "path": "icons/navigation/home.png",
+    "bytes": 3279,
+    "width": 43,
+    "height": 55
+  },
+  {
+    "path": "icons/navigation/members.png",
+    "bytes": 3665,
+    "width": 43,
+    "height": 55
+  },
+  {
+    "path": "icons/ui/about.svg",
+    "bytes": 221
+  },
+  {
+    "path": "icons/ui/bookmark.png",
+    "bytes": 3484,
+    "width": 50,
+    "height": 47
+  },
+  {
+    "path": "icons/ui/bookmark.svg",
+    "bytes": 193
+  },
+  {
+    "path": "icons/ui/check.svg",
+    "bytes": 187
+  },
+  {
+    "path": "icons/ui/chevron-down.svg",
+    "bytes": 185
+  },
+  {
+    "path": "icons/ui/chevron-left.svg",
+    "bytes": 186
+  },
+  {
+    "path": "icons/ui/chevron-right.svg",
+    "bytes": 185
+  },
+  {
+    "path": "icons/ui/close.svg",
+    "bytes": 193
+  },
+  {
+    "path": "icons/ui/discover.svg",
+    "bytes": 222
+  },
+  {
+    "path": "icons/ui/filter.svg",
+    "bytes": 196
+  },
+  {
+    "path": "icons/ui/home.svg",
+    "bytes": 213
+  },
+  {
+    "path": "icons/ui/like.png",
+    "bytes": 4466,
+    "width": 50,
+    "height": 47
+  },
+  {
+    "path": "icons/ui/like.svg",
+    "bytes": 231
+  },
+  {
+    "path": "icons/ui/members.svg",
+    "bytes": 272
+  },
+  {
+    "path": "icons/ui/message.png",
+    "bytes": 4000,
+    "width": 50,
+    "height": 47
+  },
+  {
+    "path": "icons/ui/message.svg",
+    "bytes": 234
+  },
+  {
+    "path": "icons/ui/moon.svg",
+    "bytes": 210
+  },
+  {
+    "path": "icons/ui/notification.png",
+    "bytes": 4242,
+    "width": 50,
+    "height": 47
+  },
+  {
+    "path": "icons/ui/notification.svg",
+    "bytes": 228
+  },
+  {
+    "path": "icons/ui/plus.svg",
+    "bytes": 189
+  },
+  {
+    "path": "icons/ui/reply.png",
+    "bytes": 3480,
+    "width": 49,
+    "height": 47
+  },
+  {
+    "path": "icons/ui/reply.svg",
+    "bytes": 249
+  },
+  {
+    "path": "icons/ui/search.png",
+    "bytes": 4114,
+    "width": 50,
+    "height": 47
+  },
+  {
+    "path": "icons/ui/search.svg",
+    "bytes": 220
+  },
+  {
+    "path": "icons/ui/settings.png",
+    "bytes": 5357,
+    "width": 50,
+    "height": 47
+  },
+  {
+    "path": "icons/ui/settings.svg",
+    "bytes": 299
+  },
+  {
+    "path": "icons/ui/sun.svg",
+    "bytes": 268
+  },
+  {
+    "path": "icons/ui/trending.svg",
+    "bytes": 199
+  },
+  {
+    "path": "icons/ui/views.svg",
+    "bytes": 248
+  },
+  {
+    "path": "icons/ui/write-post.png",
+    "bytes": 4248,
+    "width": 49,
+    "height": 47
+  },
+  {
+    "path": "icons/ui/write-post.svg",
+    "bytes": 216
+  },
+  {
+    "path": "illustrations/404.png",
+    "bytes": 29396,
+    "width": 174,
+    "height": 99
+  },
+  {
+    "path": "illustrations/access-denied.png",
+    "bytes": 19117,
+    "width": 134,
+    "height": 99
+  },
+  {
+    "path": "illustrations/create-post.png",
+    "bytes": 19749,
+    "width": 136,
+    "height": 99
+  },
+  {
+    "path": "illustrations/error.png",
+    "bytes": 21305,
+    "width": 147,
+    "height": 99
+  },
+  {
+    "path": "illustrations/maintenance.png",
+    "bytes": 21464,
+    "width": 164,
+    "height": 99
+  },
+  {
+    "path": "illustrations/no-discussions.png",
+    "bytes": 23162,
+    "width": 196,
+    "height": 99
+  },
+  {
+    "path": "illustrations/no-notifications.png",
+    "bytes": 20535,
+    "width": 148,
+    "height": 99
+  },
+  {
+    "path": "illustrations/no-results.png",
+    "bytes": 20440,
+    "width": 144,
+    "height": 99
+  },
+  {
+    "path": "illustrations/success.png",
+    "bytes": 21148,
+    "width": 141,
+    "height": 99
+  },
+  {
+    "path": "references/homepage-mockup.png",
+    "bytes": 1673540,
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "references/ui-states/action-buttons.png",
+    "bytes": 82230,
+    "width": 450,
+    "height": 159
+  },
+  {
+    "path": "references/ui-states/filter-chips.png",
+    "bytes": 68448,
+    "width": 390,
+    "height": 159
+  }
+]

@@ -1,0 +1,17 @@
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "^(\.env(\..*)?|\.git|.*\.sql|.*\.(log|bak|backup|dump)|config\.example\.php|local\.php)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(^|/)\.git(/|$)" - [F,L,NC]
+</IfModule>
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+ErrorDocument 403 /Rivora/errors/403.php
+ErrorDocument 404 /Rivora/errors/404.php
+ErrorDocument 500 /Rivora/errors/500.php

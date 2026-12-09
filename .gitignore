@@ -1,0 +1,50 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+/config/local.php
+/config/*.local.php
+/config/demo-credentials.local.txt
+
+# Local database exports, fixtures, and private verification artifacts
+*.sql
+!/database/schema.sql
+!/database/migrations/*.sql
+*.sql.*
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+/verification/
+/tools/seed-pagination-demo.php
+/Rivora-assets/references/
+
+# User-generated and temporary files
+/uploads/avatars/*
+!/uploads/avatars/.htaccess
+!/uploads/avatars/.gitkeep
+/uploads/discussions/*
+!/uploads/discussions/.htaccess
+!/uploads/discussions/.gitkeep
+/storage/
+/logs/
+*.log
+*.tmp
+*.bak
+
+# Tooling and generated output
+/vendor/
+/node_modules/
+/.phpunit.cache/
+/coverage/
+/.idea/
+/.vscode/
+*.swp
+*.swo
+Thumbs.db
+Desktop.ini
