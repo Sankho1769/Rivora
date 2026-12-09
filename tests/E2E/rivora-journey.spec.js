@@ -42,12 +42,23 @@ async function assertAccessible(page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
-  expect(results.violations.map(violation => ({
-    id: violation.id,
-    impact: violation.impact,
-    description: violation.description,
-    targets: violation.nodes.map(node => node.target)
-  }))).toEqual([]);
+  const findings = results.violations.map(violation => {
+    const groups = new Map();
+    for (const node of violation.nodes) {
+      const explanation = node.failureSummary || 'No failure summary provided by axe-core.';
+      const group = groups.get(explanation) || { explanation, count: 0, examples: [] };
+      group.count += 1;
+      if (group.examples.length < 5) group.examples.push(...node.target);
+      groups.set(explanation, group);
+    }
+
+    return {
+      id: violation.id,
+      impact: violation.impact,
+      groups: Array.from(groups.values())
+    };
+  });
+  expect(findings, JSON.stringify(findings, null, 2)).toEqual([]);
 }
 
 test('guest, member, and administrator journeys work in the isolated database', async ({ page, browser }) => {

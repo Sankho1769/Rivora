@@ -105,7 +105,7 @@ function discussion_count(array $options = []): int {
 }
 function render_discussion_row(array $d): void { ?>
 <article class="discussion-row">
-    <a class="row-avatar" href="<?= e(url('profile/index.php?u='.rawurlencode($d['username']))) ?>"><img src="<?= e(avatar_url($d['avatar'],$d['full_name'])) ?>" alt=""></a>
+    <a class="row-avatar" href="<?= e(url('profile/index.php?u='.rawurlencode($d['username']))) ?>" aria-label="<?= e('View '.$d['full_name'].' profile') ?>"><img src="<?= e(avatar_url($d['avatar'],$d['full_name'])) ?>" alt=""></a>
     <div class="row-main"><div class="row-kicker"><a class="category-tag" href="<?= e(url('discussions.php?category='.rawurlencode($d['category_slug']))) ?>"><?= e($d['category_name']) ?></a><?php if ($d['is_pinned']): ?><span class="pin-label">Pinned</span><?php endif; ?><?php if ($d['is_locked']): ?><span class="pin-label">Locked</span><?php endif; ?></div>
         <h3><a href="<?= e(url('thread.php?slug='.rawurlencode($d['slug']))) ?>"><?= e($d['title']) ?></a></h3><p class="row-excerpt"><?= e(excerpt($d['content'])) ?></p>
         <div class="row-meta"><a href="<?= e(url('profile/index.php?u='.rawurlencode($d['username']))) ?>"><?= e($d['full_name']) ?></a><span>·</span><time datetime="<?= e($d['created_at']) ?>"><?= e(time_ago($d['created_at'])) ?></time><span>·</span><span><?= (int)$d['view_count'] ?> views</span></div>
