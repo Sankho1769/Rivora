@@ -187,7 +187,7 @@ test('guest, member, and administrator journeys work in the isolated database', 
   }).first();
   await replyCard.getByRole('link', { name: 'Edit' }).click();
   await secondPage.locator('textarea[name="content"]').fill('Edited synthetic member reply.');
-  await secondPage.getByRole('button', { name: 'Save changes' }).click();
+  await secondPage.getByRole('button', { name: 'Save reply' }).click();
   await expect(secondPage.locator('.reply-content')).toContainText('Edited synthetic member reply.');
 
   const upvote = secondPage.locator('[data-action="vote"][data-vote="1"]');
