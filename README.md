@@ -63,7 +63,7 @@ No email provider is configured. Rivora does not claim to send email. To display
 
 ## Development checks
 
-Install development tools with `composer install`. Run `composer test` for unit tests, `composer cs` for PSR-12 checks in maintained modules, and `composer analyse` for PHPStan checks. Database integration tests require an isolated database named exactly `rivora_test`, plus its `RIVORA_TEST_DB_*` connection variables and a separate migration account; they never target `rivora_db`. Composer dependencies are development-only; the application has no runtime package dependencies. Never point automated tests at the presentation database.
+Install development tools with `composer install` and browser test tools with `npm ci`. Run `composer test` for unit tests, `composer cs` for PSR-12 checks in maintained modules, `composer analyse` for PHPStan checks, and `npm run test:e2e` for Chromium journeys and automated accessibility checks. Database integration and browser tests require an isolated database named exactly `rivora_test`; CI creates a CRUD-only app account, a separate migration account, and synthetic users/discussions in that database only. The CI seed helpers require explicit flags and reject any database except `rivora_test`. Composer and npm dependencies are development-only; the application has no runtime package dependencies. Never point automated tests at the presentation database.
 
 ## Known limitations
 

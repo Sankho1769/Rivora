@@ -3,4 +3,7 @@ parameters:
     paths:
         - app
         - tools/migrate.php
+        - tools/ci-db-setup.php
+        - tools/ci-seed-admin.php
+        - tools/ci-seed-demo.php
     tmpDir: .phpstan-cache

@@ -18,8 +18,6 @@ jobs:
         env:
           MARIADB_ROOT_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
           MARIADB_DATABASE: rivora_test
-          MARIADB_USER: rivora_migrator
-          MARIADB_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         ports:
           - 3306:3306
         options: >-
@@ -28,6 +26,17 @@ jobs:
           --health-timeout=5s
           --health-retries=20
     env:
+      APP_ENV: testing
+      RIVORA_CI_DATABASE_SETUP: '1'
+      RIVORA_CI_ROOT_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      RIVORA_CI_SEED_ADMIN: '1'
+      RIVORA_CI_ADMIN_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      RIVORA_CI_SEED_DEMO: '1'
+      RIVORA_DB_HOST: 127.0.0.1
+      RIVORA_DB_PORT: 3306
+      RIVORA_DB_NAME: rivora_test
+      RIVORA_DB_USER: rivora_app
+      RIVORA_DB_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
       RIVORA_MIGRATION_DB_HOST: 127.0.0.1
       RIVORA_MIGRATION_DB_PORT: 3306
       RIVORA_MIGRATION_DB_NAME: rivora_test
@@ -36,7 +45,7 @@ jobs:
       RIVORA_TEST_DB_HOST: 127.0.0.1
       RIVORA_TEST_DB_PORT: 3306
       RIVORA_TEST_DB_NAME: rivora_test
-      RIVORA_TEST_DB_USER: rivora_migrator
+      RIVORA_TEST_DB_USER: rivora_app
       RIVORA_TEST_DB_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Check out complete history
@@ -59,10 +68,14 @@ jobs:
       - name: Install development dependencies
         run: composer install --no-interaction --prefer-dist
 
+      - name: Install browser test dependencies
+        run: npm ci
+
       - name: Validate dependencies
         run: |
           composer validate --no-check-publish
           composer audit --locked
+          npm audit --audit-level=high
 
       - name: Check PHP syntax
         run: git ls-files -z '*.php' | xargs -0 -n1 php -l
@@ -79,6 +92,9 @@ jobs:
       - name: Run unit tests
         run: composer test
 
+      - name: Create least-privilege isolated database accounts
+        run: php tools/ci-db-setup.php
+
       - name: Apply migrations to isolated test database
         run: php tools/migrate.php
 
@@ -87,6 +103,32 @@ jobs:
 
       - name: Run database integration tests
         run: composer test:integration
+
+      - name: Seed synthetic browser test accounts
+        run: php tools/ci-seed-admin.php
+
+      - name: Seed isolated pagination fixtures
+        run: php tools/ci-seed-demo.php
+
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Start the local PHP application
+        run: |
+          php -S 127.0.0.1:8080 -t . > "$RUNNER_TEMP/rivora-php.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/rivora-php.pid"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+
+      - name: Run browser and accessibility journeys
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:8080/
+        run: npm run test:e2e
 
   secret-scan:
     runs-on: ubuntu-latest

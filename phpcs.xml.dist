@@ -3,6 +3,9 @@
     <description>PSR-12 checks for the modular application, CLI tools and tests.</description>
     <file>app</file>
     <file>tools/migrate.php</file>
+    <file>tools/ci-db-setup.php</file>
+    <file>tools/ci-seed-admin.php</file>
+    <file>tools/ci-seed-demo.php</file>
     <file>tests</file>
     <exclude-pattern>tools/seed-pagination-demo.php</exclude-pattern>
     <arg name="basepath" value="."/>
