@@ -39,6 +39,7 @@ async function logout(page) {
 }
 
 async function assertAccessible(page) {
+  await expect(page.locator('body')).toHaveCSS('opacity', '1');
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
