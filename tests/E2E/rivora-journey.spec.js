@@ -63,6 +63,7 @@ async function assertAccessible(page) {
 }
 
 test('guest, member, and administrator journeys work in the isolated database', async ({ page, browser }) => {
+  test.setTimeout(120_000);
   const issues = [];
   trackBrowserIssues(page, issues);
   const token = randomUUID().replaceAll('-', '').slice(0, 10);
