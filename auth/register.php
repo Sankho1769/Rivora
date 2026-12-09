@@ -27,15 +27,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($check->fetch()) {
             $errors[] = 'An account with those details could not be created. Check the username and email, then try again.';
         } else {
-            $insert = db()->prepare('INSERT INTO users (full_name,username,email,password_hash) VALUES (?,?,?,?)');
-            $insert->execute([$name, $username, $email, password_hash($password, PASSWORD_DEFAULT)]);
-            session_regenerate_id(true);
-            $_SESSION['user_id'] = (int)db()->lastInsertId();
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-            flash('success', 'Welcome to Rivora. Your account is ready.');
-            $next = safe_return_path($_SESSION['intended_url'] ?? null);
-            unset($_SESSION['intended_url']);
-            redirect($next);
+            try {
+                $insert = db()->prepare('INSERT INTO users (full_name,username,email,password_hash) VALUES (?,?,?,?)');
+                $insert->execute([$name, $username, $email, password_hash($password, PASSWORD_DEFAULT)]);
+            } catch (PDOException $exception) {
+                if ($exception->getCode() !== '23000') throw $exception;
+                $errors[] = 'An account with those details could not be created. Check the username and email, then try again.';
+            }
+            if (!$errors) {
+                session_regenerate_id(true);
+                $_SESSION['user_id'] = (int)db()->lastInsertId();
+                $_SESSION['authenticated_at'] = time();
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+                flash('success', 'Welcome to Rivora. Your account is ready.');
+                $next = safe_return_path($_SESSION['intended_url'] ?? null);
+                unset($_SESSION['intended_url']);
+                redirect($next);
+            }
         }
     }
 }

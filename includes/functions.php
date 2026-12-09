@@ -11,7 +11,12 @@ function base_url(): string {
     }
     return rtrim($script, '/');
 }
-function redirect(string $path): never { header('Location: ' . (preg_match('~^https?://~i', $path) ? $path : url($path))); exit; }
+function redirect(string $path): never {
+    if (preg_match('/[\r\n]/', $path)) $path = 'index.php';
+    $path = safe_return_path($path);
+    header('Location: ' . url($path));
+    exit;
+}
 function current_user(): ?array {
     static $user = false;
     if ($user !== false) return $user;
@@ -65,10 +70,8 @@ function audit(string $action, string $entity, ?int $entityId, array $details = 
 function excerpt(string $content, int $length = 190): string { $plain = trim(preg_replace('/\s+/u', ' ', strip_tags($content)) ?? ''); return mb_strlen($plain) > $length ? mb_substr($plain,0,$length-1) . '…' : $plain; }
 function valid_id(mixed $value): int { $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]); return $id ? (int)$id : 0; }
 function safe_return_path(?string $path, string $fallback = 'index.php'): string {
-    if (!$path || str_starts_with($path, '//') || preg_match('/^[a-z][a-z0-9+.-]*:/i', $path)) return $fallback;
-    $base = base_url();
-    if ($base !== '' && ($path === $base || str_starts_with($path, $base . '/'))) $path = substr($path, strlen($base));
-    return ltrim($path, '/') ?: $fallback;
+    if ($path === null) return $fallback;
+    return \Rivora\Security\RedirectPolicy::localDestination($path, base_url(), $fallback);
 }
 function discussion_rows(array $options = []): array {
     $where = ["d.status='published'", 'd.deleted_at IS NULL', "u.status='active'", "c.status='active'"];

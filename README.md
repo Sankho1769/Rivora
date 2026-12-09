@@ -57,7 +57,7 @@ No email provider is configured. Rivora does not claim to send email. To display
 
 ## Launch checks
 
-PHP syntax can be checked with `C:\xampp\php\php.exe -l <file>`. Import the schema into a fresh database for an installation check, then start Apache and MySQL and open the project in a browser.
+PHP syntax can be checked with `C:\xampp\php\php.exe -l <file>`. The application has no production Composer dependencies. For the unit suite, install the development dependency with Composer and run `composer test`. Database-backed and browser tests use isolated development/test services; never point them at the presentation database.
 
 ## Known limitations
 
