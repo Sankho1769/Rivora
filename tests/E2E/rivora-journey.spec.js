@@ -246,9 +246,11 @@ test('guest, member, and administrator journeys work in the isolated database', 
   await expect(page.getByRole('alert')).toContainText('did not work');
   await login(page, memberOne.username, password);
   await expect(page.locator('.profile-menu')).toBeVisible();
-  const forbiddenAdminResponse = await page.goto('/admin/index.php');
+  const forbiddenAdminResponse = await page.request.get(
+    new URL('/admin/index.php', page.url()).toString()
+  );
   expect(forbiddenAdminResponse.status()).toBe(403);
-  await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toHaveCount(0);
+  expect(await forbiddenAdminResponse.text()).not.toContain('Admin dashboard');
 
   await logout(page);
   expect(adminPassword).toBeTruthy();
@@ -348,8 +350,14 @@ test('password recovery invalidates sessions created with the previous password'
   let resetStep = 'load the reset form';
   try {
     await page.goto(`${resetUrl.pathname}${resetUrl.search}`);
-    resetStep = 'fill the reset form';
+    resetStep = 'verify the generated link opens a password form';
+    const resetPasswordField = page.locator('input[name="password"]');
+    if (!(await resetPasswordField.isVisible())) {
+      throw new Error('The generated reset link was rejected by the application.');
+    }
+    resetStep = 'fill the new password field';
     await page.getByLabel('New password').fill(newPassword);
+    resetStep = 'fill the confirmation field';
     await page.getByLabel('Confirm new password').fill(newPassword);
     resetStep = 'submit the new password';
     await page.getByRole('button', { name: 'Save new password' }).click();
