@@ -21,10 +21,25 @@ function current_user(): ?array {
     static $user = false;
     if ($user !== false) return $user;
     if (empty($_SESSION['user_id'])) return $user = null;
-    $statement = db()->prepare('SELECT id, full_name, username, email, avatar, bio, role, status FROM users WHERE id = ? LIMIT 1');
+    $statement = db()->prepare('SELECT id, full_name, username, email, avatar, bio, role, status, auth_version FROM users WHERE id = ? LIMIT 1');
     $statement->execute([(int)$_SESSION['user_id']]);
     $user = $statement->fetch() ?: null;
-    if ($user && $user['status'] !== 'active') { $_SESSION = []; session_regenerate_id(true); $user = null; }
+    if ($user && ($user['status'] !== 'active'
+        || !\Rivora\Auth\AuthVersionPolicy::isCurrent($_SESSION['auth_version'] ?? null, (int)$user['auth_version']))) {
+        $passwordChanged = \Rivora\Auth\AuthVersionPolicy::isCurrent(
+            $_SESSION['auth_version'] ?? null,
+            (int)$user['auth_version']
+        ) === false;
+        $_SESSION = [];
+        session_regenerate_id(true);
+        $_SESSION['flashes'][] = [
+            'type' => 'info',
+            'message' => $passwordChanged
+                ? 'Your password changed. Please sign in again.'
+                : 'Your account is no longer active. Please contact an administrator.',
+        ];
+        $user = null;
+    }
     return $user;
 }
 function require_user(): array {

@@ -30,7 +30,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $valid = false;
                 $errors[] = 'This reset link is invalid or has expired.';
             } else {
-                $pdo->prepare('UPDATE users SET password_hash=? WHERE id=?')->execute([password_hash($password, PASSWORD_DEFAULT), $lockedReset['user_id']]);
+                $updatedUser = $pdo->prepare(
+                    'UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=?'
+                );
+                $updatedUser->execute([password_hash($password, PASSWORD_DEFAULT), $lockedReset['user_id']]);
+                if ($updatedUser->rowCount() !== 1) {
+                    throw new RuntimeException('Password reset account could not be updated.');
+                }
                 $used = $pdo->prepare('UPDATE password_resets SET used_at=NOW() WHERE id=? AND used_at IS NULL');
                 $used->execute([$lockedReset['id']]);
                 if ($used->rowCount() !== 1) throw new RuntimeException('Password reset token was already used.');

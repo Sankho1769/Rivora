@@ -37,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$errors) {
                 session_regenerate_id(true);
                 $_SESSION['user_id'] = (int)db()->lastInsertId();
+                $_SESSION['auth_version'] = 0;
                 $_SESSION['authenticated_at'] = time();
                 $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
                 flash('success', 'Welcome to Rivora. Your account is ready.');

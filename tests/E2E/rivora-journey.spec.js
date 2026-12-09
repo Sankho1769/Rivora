@@ -10,7 +10,8 @@ function trackBrowserIssues(page, issues) {
   });
   page.on('requestfailed', request => {
     if (!request.failure()?.errorText.includes('ERR_ABORTED')) {
-      issues.push(`Request failed: ${request.url()}`);
+      const requestUrl = request.url().replace(/([?&]token=)[^&#]*/gi, '$1[redacted]');
+      issues.push(`Request failed: ${requestUrl}`);
     }
   });
 }
@@ -309,4 +310,57 @@ test('guest, member, and administrator journeys work in the isolated database', 
   await expect(page.locator('.compose-fab')).toBeVisible();
   expect(issues).toEqual([]);
   await secondContext.close();
+});
+
+test('password recovery invalidates sessions created with the previous password', async ({ page, browser }) => {
+  test.setTimeout(45_000);
+  const issues = [];
+  trackBrowserIssues(page, issues);
+  const token = randomUUID().replaceAll('-', '').slice(0, 10);
+  const username = `recover_${token}`;
+  const email = `recover-${token}@example.invalid`;
+  const oldPassword = `Rivora-${token}-Old!`;
+  const newPassword = `Rivora-${token}-New!`;
+
+  await register(page, `Recovery Member ${token}`, username, email, oldPassword);
+
+  const previousSession = await browser.newContext();
+  const previousPage = await previousSession.newPage();
+  trackBrowserIssues(previousPage, issues);
+  await login(previousPage, username, oldPassword);
+  await expect(previousPage.locator('.profile-menu')).toBeVisible();
+
+  await page.goto('/auth/forgot-password.php');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Request reset link' }).click();
+  await expect(page.getByRole('status')).toContainText('If an active account uses that email');
+  const resetHref = await page.locator('.dev-reset a').getAttribute('href');
+  if (!resetHref) {
+    throw new Error('The local password recovery link was not generated.');
+  }
+
+  const resetUrl = new URL(resetHref, page.url());
+  const resetToken = resetUrl.searchParams.get('token') || '';
+  if (!/^[a-f0-9]{64}$/.test(resetToken)) {
+    throw new Error('The local password recovery link did not contain a valid token.');
+  }
+
+  try {
+    await page.goto(`${resetUrl.pathname}${resetUrl.search}`);
+    await page.getByLabel('New password').fill(newPassword);
+    await page.getByLabel('Confirm new password').fill(newPassword);
+    await page.getByRole('button', { name: 'Save new password' }).click();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  } catch {
+    throw new Error('The password recovery browser journey did not complete.');
+  }
+
+  await previousPage.goto('/profile/edit.php');
+  await expect(previousPage.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await login(page, username, oldPassword);
+  await expect(page.getByRole('alert')).toContainText('did not work');
+  await login(page, username, newPassword);
+  await expect(page.locator('.profile-menu')).toBeVisible();
+  expect(issues).toEqual([]);
+  await previousSession.close();
 });

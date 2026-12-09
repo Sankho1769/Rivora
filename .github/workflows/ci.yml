@@ -115,7 +115,7 @@ jobs:
 
       - name: Start the local PHP application
         run: |
-          php -S 127.0.0.1:8080 -t . > "$RUNNER_TEMP/rivora-php.log" 2>&1 &
+          APP_ENV=local RIVORA_SHOW_RESET_LINK=1 php -S 127.0.0.1:8080 -t . > "$RUNNER_TEMP/rivora-php.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/rivora-php.pid"
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8080/ > /dev/null; then

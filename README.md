@@ -59,7 +59,7 @@ The setup script only runs under PHP CLI, checks that `APP_ENV=local`, and promp
 
 ## Password recovery
 
-For email delivery, configure PHP's native `mail()` transport and set `RIVORA_MAIL_FROM` to a valid sender address. `RIVORA_MAIL_FROM_NAME` optionally changes the display name (default: `Rivora`). On XAMPP for Windows, configure the SMTP relay in the active `php.ini`; on hosts with a local mail service, configure that service to deliver mail. Delivery is limited to three reset requests per active account in 15 minutes. The public response stays generic and never contains a reset token.
+For email delivery, configure PHP's native `mail()` transport and set `RIVORA_MAIL_FROM` to a valid sender address. `RIVORA_MAIL_FROM_NAME` optionally changes the display name (default: `Rivora`). On XAMPP for Windows, configure the SMTP relay in the active `php.ini`; on hosts with a local mail service, configure that service to deliver mail. Delivery is limited to three reset requests per active account in 15 minutes. The public response stays generic and never contains a reset token. Successful resets invalidate existing sessions and remember-me tokens through the additive `002_auth_version` migration.
 
 For local development when mail delivery is unavailable, set `APP_ENV=local` and `RIVORA_SHOW_RESET_LINK=1` in the Apache/PHP environment to display the generated URL. Keep this flag off outside local development. Reset tokens are stored only as SHA-256 hashes, expire after 30 minutes, and can be used once.
 

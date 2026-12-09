@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $limited = (int)$recent->fetchColumn() >= 8 || (int)$recentIdentifier->fetchColumn() >= 8;
     $candidate = null;
     if (!$limited && $identifier !== '') {
-        $query = db()->prepare("SELECT id,full_name,username,password_hash FROM users WHERE (email=? OR username=?) AND status='active' LIMIT 1");
+        $query = db()->prepare("SELECT id,full_name,username,password_hash,auth_version FROM users WHERE (email=? OR username=?) AND status='active' LIMIT 1");
         $query->execute([$identifier, strtolower($identifier)]);
         $candidate = $query->fetch() ?: null;
     }
@@ -32,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int)$candidate['id'];
+        $_SESSION['auth_version'] = (int)$candidate['auth_version'];
         $_SESSION['authenticated_at'] = time();
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         db()->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$candidate['id']]);

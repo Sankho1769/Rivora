@@ -70,6 +70,34 @@ final class DatabaseMigrationTest extends TestCase
         self::assertSame(64, strlen($checksum));
     }
 
+    public function testAuthVersionMigrationEnablesSessionRevocation(): void
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT checksum FROM schema_migrations WHERE version = ?'
+        );
+        $statement->execute(['002']);
+        $checksum = $statement->fetchColumn();
+
+        self::assertIsString($checksum);
+        self::assertSame(64, strlen($checksum));
+        self::assertNotFalse($this->pdo->query("SHOW COLUMNS FROM users LIKE 'auth_version'")->fetch());
+
+        $username = 'auth_version_' . $this->token;
+        $this->pdo->prepare(
+            'INSERT INTO users (full_name, username, email, password_hash) VALUES (?, ?, ?, ?)'
+        )->execute([
+            'Rivora Auth Version User',
+            $username,
+            'auth-version+' . $this->token . '@example.invalid',
+            password_hash(bin2hex(random_bytes(12)), PASSWORD_DEFAULT),
+        ]);
+        $this->userId = (int)$this->pdo->lastInsertId();
+
+        $version = $this->pdo->prepare('SELECT auth_version FROM users WHERE id=?');
+        $version->execute([$this->userId]);
+        self::assertSame(0, (int)$version->fetchColumn());
+    }
+
     public function testTransactionRollbackLeavesNoUserRecord(): void
     {
         $username = 'rollback_' . $this->token;
