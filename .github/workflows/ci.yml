@@ -1,0 +1,107 @@
+name: Rivora CI
+
+on:
+  push:
+    branches: [feature/production-hardening]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-database:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          MARIADB_DATABASE: rivora_test
+          MARIADB_USER: rivora_migrator
+          MARIADB_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      RIVORA_MIGRATION_DB_HOST: 127.0.0.1
+      RIVORA_MIGRATION_DB_PORT: 3306
+      RIVORA_MIGRATION_DB_NAME: rivora_test
+      RIVORA_MIGRATION_DB_USER: rivora_migrator
+      RIVORA_MIGRATION_DB_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      RIVORA_TEST_DB_HOST: 127.0.0.1
+      RIVORA_TEST_DB_PORT: 3306
+      RIVORA_TEST_DB_NAME: rivora_test
+      RIVORA_TEST_DB_USER: rivora_migrator
+      RIVORA_TEST_DB_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out complete history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: fileinfo, mbstring, pdo_mysql
+          tools: composer:v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install development dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Validate dependencies
+        run: |
+          composer validate --no-check-publish
+          composer audit --locked
+
+      - name: Check PHP syntax
+        run: git ls-files -z '*.php' | xargs -0 -n1 php -l
+
+      - name: Check JavaScript syntax
+        run: git ls-files -z '*.js' | xargs -0 -n1 node --check
+
+      - name: Check maintained PHP style
+        run: composer cs
+
+      - name: Analyse maintained PHP modules
+        run: composer analyse
+
+      - name: Run unit tests
+        run: composer test
+
+      - name: Apply migrations to isolated test database
+        run: php tools/migrate.php
+
+      - name: Verify migration idempotency
+        run: php tools/migrate.php
+
+      - name: Run database integration tests
+        run: composer test:integration
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Check out complete history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository history for secrets
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'

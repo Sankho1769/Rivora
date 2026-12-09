@@ -41,6 +41,7 @@
 /vendor/
 /node_modules/
 /.phpunit.cache/
+/.phpstan-cache/
 /coverage/
 /.idea/
 /.vscode/

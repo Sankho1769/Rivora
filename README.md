@@ -31,6 +31,12 @@ Trending discussions use positive votes from the last 14 days, plus twice the co
 
 The legacy `database/rivora.sql` and `database/seed.sql` files are local-only and are excluded from the public repository. The legacy schema file contains destructive table drops; do not import it over an existing database. The sanitized schema bootstrap is included as `database/schema.sql`.
 
+## Versioned migrations
+
+New environments can use the initial SQL migration in `database/migrations/`. Run the CLI tool only with a separate DDL-capable migration account; `rivora_app` is deliberately rejected. The runner accepts only `rivora_db` and the isolated `rivora_test`, takes a per-database advisory lock, records checksums, and refuses an existing database without `RIVORA_MIGRATION_ALLOW_EXISTING_DB=1`. For an existing presentation database, first make and verify an external backup and validate restoration in an isolated database. Never use the legacy destructive SQL file as a migration.
+
+Set `RIVORA_MIGRATION_DB_HOST`, `RIVORA_MIGRATION_DB_PORT`, `RIVORA_MIGRATION_DB_NAME`, `RIVORA_MIGRATION_DB_USER`, and `RIVORA_MIGRATION_DB_PASSWORD`, then run `C:\xampp\php\php.exe tools\migrate.php` from the project directory. Keep the migration password in the local environment, not in this repository or the application account configuration.
+
 If Apache or MySQL uses a different port, set `RIVORA_DB_PORT` for MySQL and include Apache's port in the browser URL, such as `http://localhost:8080/Rivora/`. If you rename the project folder, update the three `ErrorDocument` paths in `.htaccess` to match it.
 
 ## phpMyAdmin verification
@@ -55,9 +61,9 @@ The setup script only runs under PHP CLI, checks that `APP_ENV=local`, and promp
 
 No email provider is configured. Rivora does not claim to send email. To display the generated reset URL on localhost, set `APP_ENV=local` and `RIVORA_SHOW_RESET_LINK=1` in the Apache/PHP environment. Reset tokens are stored only as SHA-256 hashes, expire after 30 minutes, and can be used once. Turn off the development flag before any public deployment.
 
-## Launch checks
+## Development checks
 
-PHP syntax can be checked with `C:\xampp\php\php.exe -l <file>`. The application has no production Composer dependencies. For the unit suite, install the development dependency with Composer and run `composer test`. Database-backed and browser tests use isolated development/test services; never point them at the presentation database.
+Install development tools with `composer install`. Run `composer test` for unit tests, `composer cs` for PSR-12 checks in maintained modules, and `composer analyse` for PHPStan checks. Database integration tests require an isolated database named exactly `rivora_test`, plus its `RIVORA_TEST_DB_*` connection variables and a separate migration account; they never target `rivora_db`. Composer dependencies are development-only; the application has no runtime package dependencies. Never point automated tests at the presentation database.
 
 ## Known limitations
 

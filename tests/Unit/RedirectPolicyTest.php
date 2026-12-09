@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Rivora\Tests\Unit;
@@ -35,6 +36,9 @@ final class RedirectPolicyTest extends TestCase
 
     public function testRejectsHeaderInjection(): void
     {
-        self::assertSame('index.php', RedirectPolicy::localDestination("index.php\r\nLocation: https://example.org", '/Rivora'));
+        self::assertSame(
+            'index.php',
+            RedirectPolicy::localDestination("index.php\r\nLocation: https://example.org", '/Rivora')
+        );
     }
 }
