@@ -8,7 +8,7 @@
 
 ![Rivora homepage, historical local capture](docs/screenshots/homepage-historical.jpg)
 
-> **Screenshot provenance:** The images in this README are genuine local Rivora and phpMyAdmin captures from 9 December 2026. They are historical, not screenshots of the currently running XAMPP instance. The local MariaDB instance is not presently reliable; see [known limitations](#known-limitations). The public gallery omits user-table rows and credential data.
+> **Screenshot provenance:** The historical gallery images are genuine local Rivora and phpMyAdmin captures from 9 December 2026. Fresh localhost and phpMyAdmin captures from 10 December 2026 are included below, after restoring `rivora_db` into a clean, private MariaDB data directory. The public captures omit credential material and the phpMyAdmin server-user sidebar.
 
 ## What Rivora does
 
@@ -16,7 +16,23 @@ Students can ask questions, share project ideas and exchange answers in a small 
 
 ## Screenshots
 
-All screenshots below are historical desktop captures. The original XAMPP instance could not be kept available for a fresh capture during this finalisation, so no mobile or dark-mode screenshot is presented as current.
+The historical gallery below is preserved as captured on 9 December. The current local verification captures are dated separately and were taken from the running Apache, PHP and isolated MariaDB setup on 10 December.
+
+### Current local verification — 10 December 2026
+
+| Desktop homepage | Mobile homepage |
+| --- | --- |
+| ![Live desktop homepage](docs/screenshots/homepage-live-2026-12-10.jpg) | ![Live mobile homepage](docs/screenshots/homepage-mobile-live-2026-12-10.jpg) |
+
+| Login | Registration |
+| --- | --- |
+| ![Live login form](docs/screenshots/login-live-2026-12-10.jpg) | ![Live registration form](docs/screenshots/registration-live-2026-12-10.jpg) |
+
+| Live discussion thread | phpMyAdmin database structure |
+| --- | --- |
+| ![Live discussion thread](docs/screenshots/discussion-thread-live-2026-12-10.jpg) | ![Live rivora_db structure](docs/screenshots/phpmyadmin-structure-live-2026-12-10.jpg) |
+
+![Live Rivora discussions in phpMyAdmin](docs/screenshots/phpmyadmin-discussions-live-2026-12-10.jpg)
 
 ### Homepage
 
@@ -48,7 +64,7 @@ All screenshots below are historical desktop captures. The original XAMPP instan
 
 ### Database verification
 
-The screenshots show the `rivora_db` structure and selected synthetic demonstration records. The users-table screenshot is intentionally omitted because it contained an account name.
+The historical screenshots show the `rivora_db` structure and selected synthetic demonstration records. The users-table screenshot is intentionally omitted because it contained an account name. Fresh structure and discussion-row captures are included above.
 
 | Database structure | Discussion rows |
 | --- | --- |
@@ -112,7 +128,7 @@ erDiagram
 
 ## Run locally
 
-Start Apache and MySQL in XAMPP, configure a database named `rivora_db`, install dependencies, apply migrations and open **[http://localhost/Rivora/](http://localhost/Rivora/)**. Follow [Local setup](docs/LOCAL_SETUP.md) before connecting to any existing database. The setup guide distinguishes a fresh schema from migrations and keeps the web account separate from the migration account.
+Start Apache and MySQL in XAMPP, configure a database named `rivora_db`, install dependencies, apply migrations and open **[http://localhost/Rivora/](http://localhost/Rivora/)**. Follow [Local setup](docs/LOCAL_SETUP.md) before connecting to any existing database. The setup guide distinguishes a fresh schema from migrations and keeps the web account separate from the migration account. This workstation uses an isolated MariaDB data directory because its original XAMPP data directory is still unhealthy; see [known limitations](#known-limitations).
 
 ## Tests and CI
 
@@ -126,7 +142,7 @@ composer cs
 npm run test:e2e
 ```
 
-Integration and browser tests require the isolated `rivora_test` database described in [Testing](docs/TESTING.md). GitHub Actions provisions MariaDB 10.11 for each run and executes migrations, integration tests, browser/accessibility journeys, the read workload and secret scanning. The application-source baseline `b558262b8b1f317272209c46f379cb90393edaa7` passed [run 19](https://github.com/Sankho1769/Rivora/actions/runs/48573102108). The portfolio documentation commit `6018e6ab34d1d6926453e749e7db5f5a5c81905b` also passed [run 20](https://github.com/Sankho1769/Rivora/actions/runs/48585647944). The badge above tracks the current `main` branch.
+Integration and browser tests require the isolated `rivora_test` database described in [Testing](docs/TESTING.md). GitHub Actions provisions MariaDB 10.11 for each run and executes migrations, integration tests, browser/accessibility journeys, the read workload and secret scanning. The application-source baseline `b558262b8b1f317272209c46f379cb90393edaa7` passed [run 19](https://github.com/Sankho1769/Rivora/actions/runs/48573102108), the portfolio documentation passed [run 20](https://github.com/Sankho1769/Rivora/actions/runs/48585647944), and `main` at `6e5b3464488363512746e6a2d207b30c84d4acc6` passed [run 21](https://github.com/Sankho1769/Rivora/actions/runs/48588080801). On 10 December 2026, local verification against a clean isolated MariaDB instance passed: 23 unit tests, 8 database integration tests, 4 Playwright journeys, PHPStan, PHPCS, and JavaScript syntax checks. The badge above tracks `main`.
 
 ## Security and performance
 
@@ -136,8 +152,9 @@ The read-only benchmark exercises health, discussion-feed and search routes at c
 
 ## Known limitations
 
-- The original XAMPP MariaDB 10.4.32 instance is currently unavailable. Its log records an InnoDB zero-byte read at offset 81,920 while executing `SELECT COUNT(*) FROM rivora_db.password_resets`; MariaDB reported the source file as unknown. A later normal startup also reported that `ibdata1` was not writable. No destructive recovery was attempted. The verified Rivora SQL backup remains preserved outside the web root.
-- A clean isolated database can be used for tests; CI uses MariaDB 10.11. Local Docker is not installed in the current environment, and the original XAMPP service has not passed repeated restart and application checks.
+- The original XAMPP MariaDB data directory remains unavailable. Its log records an InnoDB zero-byte read at offset 81,920 while executing `SELECT COUNT(*) FROM rivora_db.password_resets`; MariaDB reported the source file as unknown. A later startup also reported that `ibdata1` was not writable. No destructive repair or engine-file deletion was attempted, and the original data directory and verified backups remain untouched.
+- Local execution now uses a separate clean MariaDB 10.4.32 data directory bound to `127.0.0.1:3306`, restored from a fresh private export of `rivora_db`. XAMPP Apache, the Rivora health endpoint and phpMyAdmin were verified against it; the app uses `rivora_app` with only `SELECT`, `INSERT`, `UPDATE` and `DELETE` on `rivora_db.*`. A prior isolated copy returned Aria error 176 during a privilege update; it was preserved without repair. The optional phpMyAdmin control-user storage is not configured, so phpMyAdmin may show a harmless warning while normal database browsing works.
+- The local MariaDB data directory is workstation-specific and is not a substitute repair of the original XAMPP installation. CI continues to use MariaDB 10.11.
 - Password reset email delivery requires local SMTP configuration. A reset URL is exposed only when the local development flag is enabled.
 - The application remains page-oriented PHP with a few small modules; it is not declared production-ready or independently penetration-tested.
 
