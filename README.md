@@ -126,7 +126,7 @@ composer cs
 npm run test:e2e
 ```
 
-Integration and browser tests require the isolated `rivora_test` database described in [Testing](docs/TESTING.md). GitHub Actions provisions MariaDB 10.11 for each run and executes migrations, integration tests, browser/accessibility journeys, the read workload and secret scanning. The latest verified baseline before this documentation update was commit `b558262b8b1f317272209c46f379cb90393edaa7`; [run 19 passed](https://github.com/Sankho1769/Rivora/actions/runs/48573102108). The workflow for this documentation commit must finish before its status can be reported.
+Integration and browser tests require the isolated `rivora_test` database described in [Testing](docs/TESTING.md). GitHub Actions provisions MariaDB 10.11 for each run and executes migrations, integration tests, browser/accessibility journeys, the read workload and secret scanning. The application-source baseline `b558262b8b1f317272209c46f379cb90393edaa7` passed [run 19](https://github.com/Sankho1769/Rivora/actions/runs/48573102108). The portfolio documentation commit `6018e6ab34d1d6926453e749e7db5f5a5c81905b` also passed [run 20](https://github.com/Sankho1769/Rivora/actions/runs/48585647944). The badge above tracks the current `main` branch.
 
 ## Security and performance
 
