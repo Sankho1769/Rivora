@@ -8,9 +8,30 @@ $composerAutoload = __DIR__ . '/../vendor/autoload.php';
 if (is_file($composerAutoload)) {
     require_once $composerAutoload;
 } else {
+    require_once __DIR__ . '/../app/Support/StructuredLogger.php';
     require_once __DIR__ . '/../app/Security/RedirectPolicy.php';
     require_once __DIR__ . '/../app/Security/SessionPolicy.php';
 }
+
+$requestStartedAt = hrtime(true);
+$requestId = bin2hex(random_bytes(16));
+$GLOBALS['rivora_request_id'] = $requestId;
+header('X-Request-ID: ' . $requestId);
+register_shutdown_function(static function () use ($requestStartedAt): void {
+    $status = http_response_code();
+    $durationMs = (hrtime(true) - $requestStartedAt) / 1_000_000;
+    if ($status >= 500 || $durationMs >= 1000) {
+        \Rivora\Support\StructuredLogger::write(
+            $status >= 500 ? 'error' : 'warning',
+            $status >= 500 ? 'http.request_failed' : 'http.request_slow',
+            [
+                'status' => $status,
+                'duration_ms' => $durationMs,
+                'method' => strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'CLI')),
+            ]
+        );
+    }
+});
 
 $https = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
 $idleTimeout = max(300, min(7200, (int)(getenv('RIVORA_SESSION_IDLE_SECONDS') ?: 1800)));

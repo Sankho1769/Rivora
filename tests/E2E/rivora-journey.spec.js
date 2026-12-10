@@ -3,6 +3,15 @@ const path = require('node:path');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { test, expect } = require('@playwright/test');
 
+test('database readiness responds with a safe status and request ID', async ({ request }) => {
+  const response = await request.get('/health.php');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/json');
+  const requestId = response.headers()['x-request-id'];
+  expect(requestId).toMatch(/^[a-f0-9]{32}$/);
+  expect(await response.json()).toEqual({ status: 'ok', request_id: requestId });
+});
+
 function trackBrowserIssues(page, issues) {
   page.on('pageerror', error => issues.push(`Page error: ${error.message}`));
   page.on('console', message => {

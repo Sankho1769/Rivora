@@ -18,6 +18,8 @@ $name = (string)$read('name', 'RIVORA_DB_NAME', 'rivora_db');
 $user = (string)$read('user', 'RIVORA_DB_USER', 'rivora_app');
 $password = (string)$read('password', 'RIVORA_DB_PASSWORD', '');
 
+require_once __DIR__ . '/../app/Support/StructuredLogger.php';
+
 try {
     return new PDO(
         "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4",
@@ -31,7 +33,14 @@ try {
         ]
     );
 } catch (PDOException $exception) {
-    error_log('Rivora database connection failed: ' . $exception->getMessage());
+    \Rivora\Support\StructuredLogger::write(
+        'error',
+        'database.connection_failed',
+        \Rivora\Support\StructuredLogger::exceptionContext($exception)
+    );
+    if (defined('RIVORA_HEALTH_CHECK') && RIVORA_HEALTH_CHECK === true) {
+        throw $exception;
+    }
     http_response_code(503);
     if (PHP_SAPI !== 'cli') {
         header('Content-Type: text/html; charset=UTF-8');
