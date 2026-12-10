@@ -228,7 +228,9 @@ test('guest, member, and administrator journeys work in the isolated database', 
   await expect(secondPage.locator('.reply-content')).toContainText('A nested reply from the discussion owner.');
   await expect(secondPage.locator('.replies-section h2')).toHaveText('1 reply');
 
-  const memberEditResponse = await secondPage.goto(`/posts/edit.php?id=${discussionId}`);
+  const memberEditResponse = await secondPage.request.get(
+    new URL(`/posts/edit.php?id=${discussionId}`, secondPage.url()).toString()
+  );
   expect(memberEditResponse.status()).toBe(403);
   await secondPage.goto(`/thread.php?slug=${encodeURIComponent(editedSlug)}`);
   await expect(secondPage.locator('#reply-form')).toBeVisible();
@@ -356,9 +358,9 @@ test('password recovery invalidates sessions created with the previous password'
       throw new Error('The generated reset link was rejected by the application.');
     }
     resetStep = 'fill the new password field';
-    await page.getByLabel('New password').fill(newPassword);
+    await page.getByLabel('New password', { exact: true }).fill(newPassword);
     resetStep = 'fill the confirmation field';
-    await page.getByLabel('Confirm new password').fill(newPassword);
+    await page.getByLabel('Confirm new password', { exact: true }).fill(newPassword);
     resetStep = 'submit the new password';
     await page.getByRole('button', { name: 'Save new password' }).click();
     resetStep = 'verify the sign-in redirect';
