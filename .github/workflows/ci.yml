@@ -130,6 +130,11 @@ jobs:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:8080/
         run: npm run test:e2e
 
+      - name: Benchmark read-only HTTP workloads
+        env:
+          RIVORA_BENCHMARK_BASE_URL: http://127.0.0.1:8080/
+        run: npm run benchmark
+
   secret-scan:
     runs-on: ubuntu-latest
     permissions:

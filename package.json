@@ -2,7 +2,8 @@
   "name": "rivora-e2e",
   "private": true,
   "scripts": {
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "benchmark": "node tests/Performance/read-workload.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
