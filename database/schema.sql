@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS discussions (
  title VARCHAR(180) NOT NULL,
  slug VARCHAR(200) NOT NULL UNIQUE,
  content MEDIUMTEXT NOT NULL,
+ submission_key CHAR(64) NULL,
  view_count INT UNSIGNED NOT NULL DEFAULT 0,
  is_pinned TINYINT(1) NOT NULL DEFAULT 0,
  is_locked TINYINT(1) NOT NULL DEFAULT 0,
@@ -52,6 +53,7 @@ CREATE TABLE IF NOT EXISTS discussions (
  INDEX idx_discussions_public (status,deleted_at,created_at),
  INDEX idx_discussions_category (category_id,status,created_at),
  INDEX idx_discussions_author (user_id,created_at),
+ UNIQUE KEY uq_discussions_user_submission (user_id,submission_key),
  INDEX idx_discussions_pinned (is_pinned,created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

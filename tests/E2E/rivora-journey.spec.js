@@ -142,12 +142,28 @@ test('guest, member, and administrator journeys work in the isolated database', 
     `A synthetic discussion for Rivora browser testing. <script>window.rivoraTestXss = true</script>`
   );
   await page.locator('input[name="attachment"]').setInputFiles(image);
+  const submission = await page.locator('form.content-form').evaluate(form => ({
+    csrf_token: form.elements.namedItem('csrf_token').value,
+    submission_token: form.elements.namedItem('submission_token').value,
+    title: form.elements.namedItem('title').value,
+    category_id: form.elements.namedItem('category_id').value,
+    content: form.elements.namedItem('content').value
+  }));
   await page.getByRole('button', { name: /Publish discussion/ }).click();
   await expect(page.getByRole('heading', { name: originalTitle })).toBeVisible();
   const slug = new URL(page.url()).searchParams.get('slug');
   const discussionId = await page.getByRole('button', { name: 'Upvote discussion' }).getAttribute('data-id');
   expect(slug).toBeTruthy();
   expect(discussionId).toBeTruthy();
+  const duplicateSubmissionUrl = new URL('posts/create.php', page.url()).toString();
+  const duplicateSubmissions = await Promise.all([
+    page.request.post(duplicateSubmissionUrl, { form: submission }),
+    page.request.post(duplicateSubmissionUrl, { form: submission })
+  ]);
+  for (const response of duplicateSubmissions) {
+    expect(response.status()).toBe(200);
+    expect(new URL(response.url()).searchParams.get('slug')).toBe(slug);
+  }
   await expect(page.locator('.thread-attachment img')).toBeVisible();
   await expect(page.locator('.thread-content')).toContainText('<script>window.rivoraTestXss = true</script>');
   expect(await page.evaluate('window.rivoraTestXss || false')).toBe(false);
@@ -198,6 +214,11 @@ test('guest, member, and administrator journeys work in the isolated database', 
   const secondPassword = `Rivora-${token}-Other!`;
   await register(secondPage, memberTwo.name, memberTwo.username, memberTwo.email, secondPassword);
   await secondPage.goto(`/thread.php?slug=${encodeURIComponent(editedSlug)}`);
+  const actionToken = await secondPage.locator('#reply-form input[name="csrf_token"]').inputValue();
+  const invalidVote = await secondPage.request.post(new URL('api/action.php', secondPage.url()).toString(), {
+    form: { csrf_token: actionToken, action: 'vote', id: discussionId, vote: '0junk' }
+  });
+  expect(invalidVote.status()).toBe(422);
   await secondPage.locator('#reply-content').fill('A synthetic reply from the second browser member.');
   await secondPage.getByRole('button', { name: /Post reply/ }).click();
   await expect(secondPage.locator('.reply-content')).toContainText('A synthetic reply from the second browser member.');
@@ -213,8 +234,16 @@ test('guest, member, and administrator journeys work in the isolated database', 
   const downvote = secondPage.locator('[data-action="vote"][data-vote="-1"]');
   await upvote.click();
   await expect(secondPage.locator('.vote-total')).toHaveText('1');
+  await upvote.click();
+  await expect(secondPage.locator('.vote-total')).toHaveText('0');
+  await upvote.click();
+  await expect(secondPage.locator('.vote-total')).toHaveText('1');
   await downvote.click();
   await expect(secondPage.locator('.vote-total')).toHaveText('-1');
+  await secondPage.locator('[data-action="bookmark"]').click();
+  await expect(secondPage.locator('.bookmark-button span')).toHaveText('Saved');
+  await secondPage.locator('[data-action="bookmark"]').click();
+  await expect(secondPage.locator('.bookmark-button span')).toHaveText('Save');
   await secondPage.locator('[data-action="bookmark"]').click();
   await expect(secondPage.locator('.bookmark-button span')).toHaveText('Saved');
 

@@ -98,6 +98,24 @@ final class DatabaseMigrationTest extends TestCase
         self::assertSame(0, (int)$version->fetchColumn());
     }
 
+    public function testDiscussionSubmissionMigrationAddsIdempotencyKey(): void
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT checksum FROM schema_migrations WHERE version = ?'
+        );
+        $statement->execute(['003']);
+        $checksum = $statement->fetchColumn();
+
+        self::assertIsString($checksum);
+        self::assertSame(64, strlen($checksum));
+        $column = $this->pdo->query("SHOW COLUMNS FROM discussions LIKE 'submission_key'")->fetch();
+        $index = $this->pdo->query(
+            "SHOW INDEX FROM discussions WHERE Key_name = 'uq_discussions_user_submission'"
+        )->fetch();
+        self::assertNotFalse($column);
+        self::assertNotFalse($index);
+    }
+
     public function testTransactionRollbackLeavesNoUserRecord(): void
     {
         $username = 'rollback_' . $this->token;
