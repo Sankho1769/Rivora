@@ -36,6 +36,6 @@ try {
     if (PHP_SAPI !== 'cli') {
         header('Content-Type: text/html; charset=UTF-8');
     }
-    echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rivora setup</title><body style="font:16px system-ui;background:#fff8ed;color:#302719;padding:3rem;max-width:42rem;margin:auto"><h1>Rivora needs its database</h1><p>Start MySQL in XAMPP, create <code>rivora_db</code>, import <code>database/rivora.sql</code>, then check the connection settings in <code>config/database.php</code> or environment variables.</p></body></html>';
+    echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rivora setup</title><body style="font:16px system-ui;background:#fff8ed;color:#302719;padding:3rem;max-width:42rem;margin:auto"><h1>Rivora needs its database</h1><p>Start MySQL in XAMPP and verify the connection settings.</p><p>For a new empty database only, use <code>database/schema.sql</code>. For an existing database, follow the backup and migration guidance in the README. Do not import the legacy SQL export over existing data.</p></body></html>';
     exit;
 }

@@ -1,11 +1,12 @@
 Options -Indexes
 DirectoryIndex index.php
-<FilesMatch "^(\.env(\..*)?|\.git|.*\.sql|.*\.(log|bak|backup|dump)|config\.example\.php|local\.php)$">
+<FilesMatch "^(\.env(\..*)?|\.git|.*\.sql(\..*)?|.*\.(log|bak|backup|dump|sqlite3?|db)|config\.example\.php|local\.php)$">
     Require all denied
 </FilesMatch>
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule "(^|/)\.git(/|$)" - [F,L,NC]
+    RewriteRule ^(?:config|database|verification|storage|logs|test-results|playwright-report)(?:/|$) - [F,L,NC]
 </IfModule>
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
