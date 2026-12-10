@@ -1,53 +1,89 @@
 # Rivora
 
-Rivora is a responsive college discussion forum built with PHP 8, MySQL, PDO, vanilla JavaScript, and Apache. It uses the supplied botanical hero art, Rivora wordmark, icons, avatars, and illustrations in `Rivora-assets/`.
+[![Rivora CI](https://github.com/Sankho1769/Rivora/actions/workflows/ci.yml/badge.svg?branch=feature/production-hardening)](https://github.com/Sankho1769/Rivora/actions/workflows/ci.yml)
+
+Rivora is a PHP discussion forum built as a college project. It keeps the original golden botanical look and runs on Apache with MySQL or MariaDB. The project remains a small PHP application; the hardening work adds focused modules and tests without replacing its URLs or XAMPP workflow.
+
+## Screenshots
+
+These are real captures of the local Rivora interface and phpMyAdmin. They show the blank registration form and database table structure; no account credentials, hashes, or user rows are included.
+
+![Rivora registration page](docs/screenshots/registration.jpg)
+
+![Rivora database tables in phpMyAdmin](docs/screenshots/phpmyadmin-schema.jpg)
 
 ## Features
 
-- Session based registration, sign in, sign out, rate limited login attempts, and password recovery tokens.
-- Database backed discussions, nested replies, search suggestions, filters, and 10 item server side pagination.
-- Votes, bookmarks, reports, daily visitor view counting, and reply notifications.
-- Public member profiles and profile image uploads.
-- Administrator pages for users, categories, discussion moderation, reports, and audit history.
-- CSRF checks, PDO prepared statements, output escaping, ownership checks, role checks, upload MIME and size limits, secure session cookies, and response security headers.
+- Account registration, session login/logout, rate limited sign-in, password recovery tokens, and public profiles.
+- Discussions, nested replies, edits, soft deletion, search suggestions, category filters, latest/trending/popular/unanswered views, and numbered pagination.
+- Upvotes and downvotes, bookmarks, reports, notifications, daily visitor view counts, and attachments.
+- Administrator pages for users, categories, discussions, reports, and audit history.
+- PDO prepared statements, CSRF validation, output escaping, ownership and role checks, upload MIME and size validation, secure session cookies, and response security headers.
 - Light and dark themes, mobile navigation, keyboard search shortcut (`Ctrl+K`), and reduced motion support.
 
-Trending discussions use positive votes from the last 14 days, plus twice the count of replies from the last 14 days, plus 0.05 times all recorded views. The result is combined with total votes as a tie breaker. Trending categories count recent published discussions and recent replies.
+## Technology and architecture
 
-## XAMPP setup
+- PHP 8.2 or later, PDO, MySQL or MariaDB, Apache, and phpMyAdmin.
+- HTML, CSS, and vanilla JavaScript. No runtime Composer or npm packages are required.
+- PHPUnit, PHPStan, PHP_CodeSniffer, Playwright, axe-core, Composer audit, npm audit, and Gitleaks are used in development and CI.
 
-1. Copy the `Rivora` folder into `C:\xampp\htdocs\Rivora` (or use your preferred folder name under `htdocs`).
-2. Start Apache and MySQL in the XAMPP Control Panel.
-3. Open `http://localhost/phpmyadmin/`, create a fresh `rivora_db` database, select it, and import `database/schema.sql`. This bootstrap uses `CREATE TABLE IF NOT EXISTS`; it does not drop tables or import user records. It is for a fresh database, not a substitute for future versioned upgrades.
-4. Create a dedicated application account in phpMyAdmin with only the runtime permissions Rivora needs. For example, run this as a MySQL administrator after replacing the placeholder with a strong local password:
+Rivora is a modular monolith. Existing page routes remain at the project root and under `auth/`, `posts/`, `profile/`, and `admin/`. Shared bootstrap, validation, session, database, and presentation helpers live under `includes/`; focused PHP modules under `app/` handle database migrations, security policies, authentication, structured logging, and idempotent discussion writes. This incremental structure preserves the existing XAMPP paths while reducing repeated write logic.
 
-   ```sql
-   CREATE USER 'rivora_app'@'127.0.0.1' IDENTIFIED BY 'replace-with-a-strong-local-password';
-   GRANT SELECT, INSERT, UPDATE, DELETE ON rivora_db.* TO 'rivora_app'@'127.0.0.1';
+```mermaid
+flowchart LR
+    Browser --> Routes[PHP page and API routes]
+    Routes --> Bootstrap[Shared bootstrap and request helpers]
+    Bootstrap --> Modules[Auth, Security, Discussions, Database, Support]
+    Routes --> Views[Existing PHP templates]
+    Modules --> PDO[PDO prepared statements]
+    PDO --> DB[(MySQL or MariaDB)]
+    Modules --> Logs[Structured application logs]
+```
+
+### Database relationships
+
+```mermaid
+erDiagram
+    USERS ||--o{ DISCUSSIONS : authors
+    CATEGORIES ||--o{ DISCUSSIONS : classifies
+    DISCUSSIONS ||--o{ REPLIES : contains
+    USERS ||--o{ REPLIES : writes
+    REPLIES o|--o{ REPLIES : nests
+    USERS ||--o{ DISCUSSION_VOTES : casts
+    DISCUSSIONS ||--o{ DISCUSSION_VOTES : receives
+    USERS ||--o{ BOOKMARKS : saves
+    DISCUSSIONS ||--o{ BOOKMARKS : is_saved
+    DISCUSSIONS ||--o{ ATTACHMENTS : has
+    USERS ||--o{ NOTIFICATIONS : receives
+    USERS ||--o{ REPORTS : files
+    DISCUSSIONS o|--o{ REPORTS : concerns
+    REPLIES o|--o{ REPORTS : concerns
+```
+
+Discussion votes, bookmarks, and submission keys have database uniqueness constraints. Vote and bookmark requests set an explicit desired state, so retrying the same request does not toggle it back. The discussion form carries a random one-use key; duplicate submissions by the same author resolve to the original discussion.
+
+## Installation
+
+### XAMPP
+
+1. Place the repository at `C:\xampp\htdocs\Rivora` and start Apache in the XAMPP Control Panel.
+2. Create an empty `rivora_db` database in phpMyAdmin. For a new install, use the versioned migrations below; do not import the local-only legacy SQL exports.
+3. Create separate application and migration accounts. The application account needs runtime CRUD access; only the migration account should receive DDL privileges. Set `RIVORA_DB_HOST`, `RIVORA_DB_PORT`, `RIVORA_DB_NAME`, `RIVORA_DB_USER`, and `RIVORA_DB_PASSWORD` in the local PHP environment or ignored `config/local.php`.
+4. Set `RIVORA_MIGRATION_DB_HOST`, `RIVORA_MIGRATION_DB_PORT`, `RIVORA_MIGRATION_DB_NAME`, `RIVORA_MIGRATION_DB_USER`, and `RIVORA_MIGRATION_DB_PASSWORD` for the migration account, then run:
+
+   ```powershell
+   & 'C:\xampp\php\php.exe' tools\migrate.php
    ```
 
-5. Copy `config.example.php` to `config/local.php` and set the local account password there. That local file is ignored by git and blocked from direct web access. Environment variables `RIVORA_DB_HOST`, `RIVORA_DB_PORT`, `RIVORA_DB_NAME`, `RIVORA_DB_USER`, and `RIVORA_DB_PASSWORD` override it. Rivora defaults to the restricted `rivora_app` account and an empty password, not MySQL `root`.
-6. Open `http://localhost/Rivora/` and register a member account.
+5. Open `http://localhost/Rivora/` and register a member. Create the first administrator using the local-only CLI setup tool described below.
 
-The legacy `database/rivora.sql` and `database/seed.sql` files are local-only and are excluded from the public repository. The legacy schema file contains destructive table drops; do not import it over an existing database. The sanitized schema bootstrap is included as `database/schema.sql`.
+The migration runner accepts only `rivora_db` and `rivora_test`, takes a per-database advisory lock, records migration checksums, and refuses an existing schema unless explicitly allowed. Back up an existing database and verify restoration in an isolated instance before setting `RIVORA_MIGRATION_ALLOW_EXISTING_DB=1`. The included `database/schema.sql` is a phpMyAdmin bootstrap for a fresh empty database; choose it *instead of* running the migration series on that same database.
 
-## Versioned migrations
+If Apache or MySQL uses a different port, include it in the local URL or set `RIVORA_DB_PORT`. Private local configuration and SQL exports are ignored by Git and protected from direct web access.
 
-New environments can use the initial SQL migration in `database/migrations/`. Run the CLI tool only with a separate DDL-capable migration account; `rivora_app` is deliberately rejected. The runner accepts only `rivora_db` and the isolated `rivora_test`, takes a per-database advisory lock, records checksums, and refuses an existing database without `RIVORA_MIGRATION_ALLOW_EXISTING_DB=1`. For an existing presentation database, first make and verify an external backup and validate restoration in an isolated database. Never use the legacy destructive SQL file as a migration.
+### Administrator setup
 
-Set `RIVORA_MIGRATION_DB_HOST`, `RIVORA_MIGRATION_DB_PORT`, `RIVORA_MIGRATION_DB_NAME`, `RIVORA_MIGRATION_DB_USER`, and `RIVORA_MIGRATION_DB_PASSWORD`, then run `C:\xampp\php\php.exe tools\migrate.php` from the project directory. Keep the migration password in the local environment, not in this repository or the application account configuration.
-
-If Apache or MySQL uses a different port, set `RIVORA_DB_PORT` for MySQL and include Apache's port in the browser URL, such as `http://localhost:8080/Rivora/`. If you rename the project folder, update the three `ErrorDocument` paths in `.htaccess` to match it.
-
-## phpMyAdmin verification
-
-After registering or using the forum, select `rivora_db` in phpMyAdmin. Inspect `users`, `discussions`, `replies`, `discussion_votes`, `bookmarks`, `reports`, `notifications`, `attachments`, `login_attempts`, `discussion_views`, and `audit_logs`. Form actions write to MySQL; the browser only stores the optional theme preference.
-
-## Demonstration data
-
-Presentation accounts, discussions, replies, uploads, SQL backups, and verification screenshots are local data and are not included in the public repository. Register accounts and create demonstration content through the website in the intended environment.
-
-Create the first administrator from a local terminal after configuring the database. From PowerShell:
+After configuring the database, run this from PowerShell:
 
 ```powershell
 $env:APP_ENV = 'local'
@@ -55,22 +91,67 @@ $env:APP_ENV = 'local'
 Remove-Item Env:APP_ENV
 ```
 
-The setup script only runs under PHP CLI, checks that `APP_ENV=local`, and prompts for the account details. It does not contain a built in administrator password.
+The script runs only in PHP CLI, requires `APP_ENV=local`, and prompts for account details. It contains no built-in administrator password.
 
-## Password recovery
+## Database and phpMyAdmin
 
-For email delivery, configure PHP's native `mail()` transport and set `RIVORA_MAIL_FROM` to a valid sender address. `RIVORA_MAIL_FROM_NAME` optionally changes the display name (default: `Rivora`). On XAMPP for Windows, configure the SMTP relay in the active `php.ini`; on hosts with a local mail service, configure that service to deliver mail. Delivery is limited to three reset requests per active account in 15 minutes. The public response stays generic and never contains a reset token. Successful resets invalidate existing sessions and remember-me tokens through the additive `002_auth_version` migration.
+Application writes are stored in MySQL/MariaDB. In phpMyAdmin, select `rivora_db` and inspect `users`, `categories`, `discussions`, `replies`, `discussion_votes`, `bookmarks`, `reports`, `notifications`, `attachments`, `discussion_views`, and `audit_logs`. Automated tests must use only the separate `rivora_test` database and synthetic data.
 
-For local development when mail delivery is unavailable, set `APP_ENV=local` and `RIVORA_SHOW_RESET_LINK=1` in the Apache/PHP environment to display the generated URL. Keep this flag off outside local development. Reset tokens are stored only as SHA-256 hashes, expire after 30 minutes, and can be used once.
+The GitHub Actions workflow creates an ephemeral MariaDB 10.11 service, a CRUD-only app account, and a separate migration account. It applies the migrations twice to verify idempotency, then runs database integration tests, browser journeys, accessibility checks, and the read workload. This CI service is independent of the XAMPP database. Docker is not installed in the current development environment, so a local Compose stack has not been added or claimed as tested.
 
-## Development checks
+## Development and tests
 
-Install development tools with `composer install` and browser test tools with `npm ci`. Run `composer test` for unit tests, `composer cs` for PSR-12 checks in maintained modules, `composer analyse` for PHPStan checks, and `npm run test:e2e` for Chromium journeys and automated accessibility checks. Database integration and browser tests require an isolated database named exactly `rivora_test`; CI creates a CRUD-only app account, a separate migration account, and synthetic users/discussions in that database only. The CI seed helpers require explicit flags and reject any database except `rivora_test`. Composer and npm dependencies are development-only; the application has no runtime package dependencies. Never point automated tests at the presentation database.
+Install development dependencies:
 
-## Known limitations
+```powershell
+composer install
+npm ci
+```
 
-- Password reset links require an explicitly enabled local development display; email delivery is not configured.
-- Remember me is not enabled; session sign in is used.
-- Posts are plain text, and user supplied links are shown as text rather than rendered HTML.
-- Uploaded avatars and discussion images accept JPG, PNG, and WebP only.
-- The `.htaccess` error page paths assume the project folder is named `Rivora`.
+Run unit checks:
+
+```powershell
+composer test
+composer cs
+composer analyse
+node --check assets/js/app.js
+```
+
+`composer test:integration` and `npm run test:e2e` require a separately provisioned `rivora_test` database and test accounts. The CI workflow is the reproducible reference setup when the local MariaDB server is unavailable. Never point tests or seed tools at presentation data. `npm run benchmark` only accepts a loopback URL.
+
+## Security controls
+
+- PDO uses prepared statements with emulated prepares disabled.
+- HTML output is escaped; discussion and reply bodies are plain text.
+- POST mutations verify CSRF tokens; routes check the current user's role and resource ownership.
+- Passwords use PHP's password hashing API. Session IDs rotate at authentication, session cookies use HttpOnly/SameSite and HTTPS-dependent Secure flags, and password-reset tokens are hashed, single-use, and time-limited.
+- Image uploads are size- and MIME-checked, renamed with random names, and limited to JPG, PNG, and WebP.
+- Runtime DB permissions are separate from DDL migration permissions. Local credentials, backups, uploads, and verification artifacts are excluded from Git.
+- Health responses are minimal; structured logs use allowlisted context and request IDs.
+
+These controls are verified by the tests listed in CI; this repository has not had an independent penetration test.
+
+## CI and performance
+
+[GitHub Actions run 17](https://github.com/Sankho1769/Rivora/actions/runs/48563080388) passed for commit `0144f704676907db73cb029e8d478b5dd6479a2e`, including quality checks, database migrations, integration tests, browser/accessibility checks, the read workload, and secret scanning.
+
+The benchmark sends GET requests to `/health.php`, `/discussions.php?sort=latest`, and `/api/search.php?q=demo`. It uses two rounds at each requested concurrency level (10, 50, 100, and 250), for 820 total requests, with a 15-second per-request timeout. The CI environment is `ubuntu-latest`, PHP 8.2, Node 22, MariaDB 10.11, and PHP's built-in web server. The workload distributes requests across the three routes and records throughput, P50/P95/P99 latency, and errors.
+
+The Actions UI requires authenticated GitHub access to open that run's job logs. Authorized log access is unavailable in this checkout, so exact throughput, latency percentiles, and measured error rate are not published here. The run's successful status is not a substitute for those numbers; no fixture or mock-server measurements are presented as Rivora results.
+
+## Engineering decisions
+
+- Keep the existing PHP route layout and XAMPP installation path, then extract only cross-cutting logic into small modules.
+- Keep MySQL/MariaDB as the source of truth. Use database constraints and explicit desired-state writes for retry safety rather than adding a queue or distributed lock.
+- Run schema changes through a separate CLI migration account; keep the web account limited to CRUD.
+- Use GitHub Actions' disposable MariaDB service for independent test runs. The unavailable local Docker engine and XAMPP MariaDB remain separate environment issues.
+
+## Known limitations and release status
+
+- The local XAMPP MariaDB instance is currently unavailable. Its error log records an InnoDB zero-byte read at offset 81,920 during a query involving `rivora_db.password_resets`, but the engine reported the source file as unknown; the affected tablespace and root cause are not established. Earlier `ibdata1` writability errors are also present. No engine files were deleted or changed and no unrelated databases were modified.
+- The host has approximately 61.5 GiB of free space, but Apache/MySQL were not running during the latest local check. A private backup was previously restored and checked in an isolated MariaDB 10.4.32 instance; this does not establish that the damaged XAMPP instance is healthy.
+- Exact numeric benchmark output is unavailable as described above.
+- Password reset email delivery requires local SMTP configuration. A reset link may be displayed only when the explicitly local development flag is enabled.
+- The codebase retains page-oriented PHP routes and is not a full MVC rewrite. Posts are plain text; remember-me login is not enabled.
+
+The project is not declared production-ready while the XAMPP storage issue and measured performance results remain unresolved.
