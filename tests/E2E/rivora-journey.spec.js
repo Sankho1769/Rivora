@@ -12,6 +12,16 @@ test('database readiness responds with a safe status and request ID', async ({ r
   expect(await response.json()).toEqual({ status: 'ok', request_id: requestId });
 });
 
+test('readiness endpoint rejects non-GET requests without exposing internals', async ({ request }) => {
+  const response = await request.post('/health.php');
+  expect(response.status()).toBe(405);
+  expect(response.headers().allow).toBe('GET');
+  const body = await response.json();
+  expect(body.status).toBe('method_not_allowed');
+  expect(body.request_id).toMatch(/^[a-f0-9]{32}$/);
+  expect(JSON.stringify(body)).not.toMatch(/password|token|C:\\xampp/i);
+});
+
 function trackBrowserIssues(page, issues) {
   page.on('pageerror', error => issues.push(`Page error: ${error.message}`));
   page.on('console', message => {
